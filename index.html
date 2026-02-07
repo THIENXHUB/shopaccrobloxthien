@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SHOP ACC ROBLOX THỎ BẢY MÀU🐰✨</title>
+
+<style>
+body{margin:0;font-family:sans-serif;background:#1b1b1b;color:white;}
+.sidebar{position:fixed;left:0;top:0;width:220px;height:100%;background:#2c2c2c;padding-top:20px;}
+.sidebar h2{text-align:center;}
+.sidebar button{width:90%;margin:10px;padding:10px;border:none;border-radius:8px;background:#ff6fa5;color:white;cursor:pointer;}
+.main{margin-left:220px;padding:20px;}
+.box{background:#2f2f2f;padding:15px;border-radius:15px;margin-top:15px;}
+.card{background:white;color:black;padding:10px;margin:10px;border-radius:12px;display:inline-block;width:230px;}
+.card img{width:100%;height:140px;object-fit:cover;border-radius:8px;}
+input{width:90%;padding:8px;margin:5px;border-radius:8px;border:none;}
+
+.napthe{
+font-size:26px;font-weight:bold;color:white;padding:14px 22px;border-radius:15px;
+display:inline-block;margin-top:10px;text-decoration:none;
+background:linear-gradient(90deg,red,orange,yellow,lime,cyan,blue,violet,red);
+background-size:400%;animation:rainbow 5s linear infinite;
+}
+@keyframes rainbow{0%{background-position:0%}100%{background-position:400%}}
+</style>
+</head>
+
+<body>
+
+<div id="loginPage" style="text-align:center;margin-top:100px">
+<h2>Đăng nhập</h2>
+<input id="loginUser" placeholder="User"><br>
+<input id="loginPass" placeholder="Pass" type="password"><br>
+<button onclick="login()">Đăng nhập</button>
+<button onclick="showRegister()">Đăng ký</button>
+</div>
+
+<div id="registerPage" style="display:none;text-align:center;margin-top:100px">
+<h2>Đăng ký</h2>
+<input id="regUser" placeholder="User"><br>
+<input id="regPass" placeholder="Pass"><br>
+<button onclick="register()">Tạo</button>
+</div>
+
+<div id="app" style="display:none">
+
+<div class="sidebar">
+<h2>🐰 SHOP</h2>
+<button onclick="showHome()">Trang chủ</button>
+<button onclick="showShop()">Shop acc</button>
+<button onclick="showOwned()">Acc đã mua</button>
+<button onclick="showSetting()">Cài đặt</button>
+<button id="adminBtn" onclick="showAdmin()">Admin</button>
+<button onclick="logout()">Logout</button>
+</div>
+
+<div class="main">
+
+<div id="homePage" class="box">
+<h2 id="welcome"></h2>
+<p id="money"></p>
+
+<h3>Nạp thẻ</h3>
+<a class="napthe" href="https://zalo.me/0778877021" target="_blank" onclick="napTheLog()">
+💳 Nạp Thẻ IB Zalo : 0778877021
+</a>
+
+<h3>🎟 Nạp code</h3>
+<input id="napCodeInput" placeholder="Nhập mã code">
+<button onclick="useCode()">Nạp</button>
+</div>
+
+<div id="shopPage" class="box" style="display:none">
+<h2>Shop Acc</h2>
+<div id="shopList"></div>
+</div>
+
+<div id="ownedPage" class="box" style="display:none">
+<h2>🎮 Acc đã mua</h2>
+<div id="ownedList"></div>
+</div>
+
+<div id="settingPage" class="box" style="display:none">
+<h3>Lịch sử mua</h3>
+<div id="history"></div>
+</div>
+
+<div id="adminPage" class="box" style="display:none">
+
+<h3>Thêm ACC</h3>
+<input id="accName" placeholder="Tên acc">
+<input id="accPass" placeholder="Pass">
+<input id="accPrice" placeholder="Giá">
+<input id="accImgs" placeholder="Link ảnh cách nhau dấu ,">
+<input id="accInfo" placeholder="Thông tin acc">
+<button onclick="addAcc()">Thêm</button>
+
+<hr>
+
+<h3>💳 Tạo Code</h3>
+<input id="codeName" placeholder="Tên code">
+<input id="codeMoney" placeholder="Số tiền">
+<button onclick="createCode()">Tạo code</button>
+
+<hr>
+
+<h3>🎁 Tặng tiền</h3>
+<input id="giftUser" placeholder="User">
+<input id="giftMoney" placeholder="Số tiền">
+<button onclick="gift()">Tặng</button>
+
+<hr>
+
+<h3>📜 Lịch sử hệ thống</h3>
+<button onclick="adminShowLogs()">Xem lịch sử</button>
+<div id="adminLogsBox"></div>
+
+<hr>
+
+<h3>💾 Backup dữ liệu</h3>
+<button onclick="backupData()">Tải backup</button>
+<input type="file" onchange="restoreData(event)">
+
+</div>
+
+</div>
+</div>
+
+<script>
+
+if(!localStorage.users){
+localStorage.users=JSON.stringify({
+admin:{pass:"123",money:999999,isAdmin:true,history:[],owned:[]}
+})
+}
+
+if(!localStorage.shop){localStorage.shop="[]"}
+if(!localStorage.codes){localStorage.codes="[]"}
+if(!localStorage.logs){localStorage.logs="[]"}
+
+let currentUser=null
+
+function addLog(type,user,detail){
+let logs=JSON.parse(localStorage.logs)
+logs.push({type,user,detail,time:new Date().toLocaleString()})
+localStorage.logs=JSON.stringify(logs)
+}
+
+if(localStorage.currentUser){
+let users=JSON.parse(localStorage.users)
+currentUser=localStorage.currentUser
+if(users[currentUser]) startApp()
+}
+
+function showRegister(){
+loginPage.style.display="none"
+registerPage.style.display="block"
+}
+
+function register(){
+let users=JSON.parse(localStorage.users)
+
+users[regUser.value]={
+pass:regPass.value,
+money:500,
+isAdmin:false,
+history:[],
+owned:[]
+}
+
+localStorage.users=JSON.stringify(users)
+alert("Tạo thành công")
+location.reload()
+}
+
+function login(){
+let users=JSON.parse(localStorage.users)
+
+if(!users[loginUser.value] || users[loginUser.value].pass!=loginPass.value){
+alert("Sai tài khoản")
+return
+}
+
+currentUser=loginUser.value
+localStorage.currentUser=currentUser
+startApp()
+}
+
+function startApp(){
+let users=JSON.parse(localStorage.users)
+
+loginPage.style.display="none"
+app.style.display="block"
+
+updateHome()
+
+if(!users[currentUser].isAdmin){
+adminBtn.style.display="none"
+}
+}
+
+function updateHome(){
+let users=JSON.parse(localStorage.users)
+welcome.innerHTML="Xin chào "+currentUser
+money.innerHTML="💰 "+users[currentUser].money
+}
+
+function hideAll(){
+homePage.style.display="none"
+shopPage.style.display="none"
+settingPage.style.display="none"
+adminPage.style.display="none"
+ownedPage.style.display="none"
+}
+
+function showHome(){hideAll();homePage.style.display="block"}
+function showShop(){hideAll();shopPage.style.display="block";loadShop()}
+function showSetting(){hideAll();settingPage.style.display="block";loadHistory()}
+function showAdmin(){hideAll();adminPage.style.display="block"}
+function showOwned(){hideAll();ownedPage.style.display="block";loadOwned()}
+
+function addAcc(){
+let shop=JSON.parse(localStorage.shop)
+
+shop.push({
+name:accName.value,
+pass:accPass.value,
+price:Number(accPrice.value),
+imgs:accImgs.value.split(","),
+info:accInfo.value
+})
+
+localStorage.shop=JSON.stringify(shop)
+alert("Đã thêm")
+}
+
+function loadShop(){
+let shop=JSON.parse(localStorage.shop)
+shopList.innerHTML=""
+
+shop.forEach((acc,i)=>{
+
+let imgs=""
+acc.imgs.forEach(img=>{
+imgs+=`<img src="${img.trim()}">`
+})
+
+shopList.innerHTML+=`
+<div class="card">
+${imgs}
+<h4>${acc.name}</h4>
+<p>📋 ${acc.info || ""}</p>
+<p>💰 ${acc.price}</p>
+<button onclick="buy(${i})">Mua</button>
+</div>`
+})
+}
+
+function buy(i){
+let shop=JSON.parse(localStorage.shop)
+let users=JSON.parse(localStorage.users)
+let acc=shop[i]
+
+if(users[currentUser].money<acc.price){
+alert("Không đủ tiền")
+return
+}
+
+users[currentUser].money-=acc.price
+users[currentUser].history.push(acc.name)
+users[currentUser].owned.push(acc)
+
+shop.splice(i,1)
+
+localStorage.shop=JSON.stringify(shop)
+localStorage.users=JSON.stringify(users)
+
+addLog("MUA ACC",currentUser,"Mua "+acc.name)
+
+alert("Mua thành công\nUser: "+acc.name+"\nPass: "+acc.pass)
+
+loadShop()
+updateHome()
+}
+
+function loadOwned(){
+let users=JSON.parse(localStorage.users)
+let list=users[currentUser].owned || []
+
+ownedList.innerHTML=""
+
+list.forEach(acc=>{
+ownedList.innerHTML+=`
+<div class="card">
+<h4>${acc.name}</h4>
+<p>📋 ${acc.info || ""}</p>
+<p>🔑 Pass: ${acc.pass}</p>
+</div>`
+})
+}
+
+function createCode(){
+let codes=JSON.parse(localStorage.codes)
+
+codes.push({name:codeName.value,money:Number(codeMoney.value),used:false})
+
+localStorage.codes=JSON.stringify(codes)
+addLog("ADMIN TẠO CODE",currentUser,"Tạo code "+codeName.value)
+alert("Tạo code thành công")
+}
+
+function useCode(){
+let codes=JSON.parse(localStorage.codes)
+let users=JSON.parse(localStorage.users)
+
+let find=codes.find(c=>c.name==napCodeInput.value && !c.used)
+
+if(!find){
+alert("Code sai hoặc đã dùng")
+return
+}
+
+users[currentUser].money+=find.money
+find.used=true
+
+localStorage.codes=JSON.stringify(codes)
+localStorage.users=JSON.stringify(users)
+
+addLog("NHẬP CODE",currentUser,"+"+find.money)
+updateHome()
+}
+
+function gift(){
+let users=JSON.parse(localStorage.users)
+users[giftUser.value].money+=Number(giftMoney.value)
+localStorage.users=JSON.stringify(users)
+addLog("ADMIN TẶNG",giftUser.value,"+"+giftMoney.value)
+alert("Đã tặng")
+}
+
+function loadHistory(){
+let users=JSON.parse(localStorage.users)
+history.innerHTML=users[currentUser].history.join("<br>")
+}
+
+function napTheLog(){
+addLog("NẠP THẺ",currentUser,"Bấm nạp thẻ qua Zalo")
+}
+
+function adminShowLogs(){
+let logs=JSON.parse(localStorage.logs)
+adminLogsBox.innerHTML=""
+
+logs.slice().reverse().forEach(log=>{
+adminLogsBox.innerHTML+=`
+<div style="background:#111;padding:8px;margin:5px;border-radius:8px">
+⏰ ${log.time}<br>
+👤 ${log.user}<br>
+📌 ${log.type} - ${log.detail}
+</div>`
+})
+}
+
+function backupData(){
+let data={
+users:localStorage.users,
+shop:localStorage.shop,
+codes:localStorage.codes,
+logs:localStorage.logs
+}
+
+let blob=new Blob([JSON.stringify(data)],{type:"application/json"})
+let a=document.createElement("a")
+a.href=URL.createObjectURL(blob)
+a.download="backup_shop.json"
+a.click()
+}
+
+function restoreData(e){
+let file=e.target.files[0]
+if(!file)return
+
+let reader=new FileReader()
+
+reader.onload=function(){
+let data=JSON.parse(reader.result)
+
+localStorage.users=data.users
+localStorage.shop=data.shop
+localStorage.codes=data.codes
+localStorage.logs=data.logs
+
+alert("Khôi phục thành công")
+location.reload()
+}
+
+reader.readAsText(file)
+}
+
+function logout(){
+localStorage.removeItem("currentUser")
+location.reload()
+}
+
+</script>
+
+</body>
+</html>
